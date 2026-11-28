@@ -1,3 +1,9 @@
+export const metadata = {
+  title: "Exhibition",
+  description: "See the trade shows and exhibitions where Yiwu ZENTREX showcases its products and meets global buyers.",
+  alternates: { canonical: "/exhibition" },
+};
+
 import ExhibitionClient from './ExhibitionClient'
 import { groq } from 'next-sanity'
 import { client } from '@/sanity/lib/client'
@@ -32,7 +38,7 @@ export default async function ExhibitionPage() {
 
 
                 <div className='absolute bottom-10 left-20 max-md:left-5 max-md:bottom-7'>
-                    <h2 className='text-6xl max-md:text-3xl font-semibold text-white'>Exhibitions</h2>
+                    <h1 className='text-6xl max-md:text-3xl font-semibold text-white'>Exhibitions</h1>
                     <Breadcrumb />
 
                 </div>

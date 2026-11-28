@@ -17,7 +17,7 @@ export async function generateMetadata({ params }) {
 
     if (!data) {
         return {
-            title: "Product Not Found | Zentrex",
+            title: "Product Not Found",
             description: "This product could not be found.",
             robots: {
                 index: false,
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }) {
         `https://www.yiwuzentrex.com/products/${slug}`;
 
     return {
-        title: `${title} | Zentrex`,
+        title,
         description,
 
         alternates: {

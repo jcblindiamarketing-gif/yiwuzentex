@@ -44,12 +44,20 @@ function Products({ products }) {
           >
             <Link href={`/product-segment/${product.slug}`}>
               <div className="relative h-64 w-full">
-                <Image
-                  src={product.imageUrl}
-                  alt={product.title}
-                  layout="fill"
-                  className="object-cover group-hover:scale-105 transition-transform duration-300"
-                />
+                {product.imageUrl ? (
+                  <Image
+                    src={product.imageUrl}
+                    alt={product.title}
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                ) : (
+                  <div className="h-full w-full bg-gradient-to-br from-[#10797C] to-[#48D1CC] flex items-center justify-center">
+                    <span className="text-white text-3xl font-semibold px-4 text-center">
+                      {product.title}
+                    </span>
+                  </div>
+                )}
               </div>
               <div className="p-6 flex items-center justify-between transition-all duration-300 ease-in-out bg-white group-hover:bg-[#10797C]">
                 <h3 className="text-2xl font-semibold text-[#10797C] group-hover:text-white transition-colors duration-300">

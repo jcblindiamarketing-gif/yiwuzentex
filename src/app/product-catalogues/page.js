@@ -1,3 +1,9 @@
+export const metadata = {
+  title: "Product Catalogues",
+  description: "Request Yiwu ZENTREX product catalogues for tyres, batteries, auto parts, hardware & tools and more.",
+  alternates: { canonical: "/product-catalogues" },
+};
+
 // app/catalogues/page.tsx
 import { groq } from 'next-sanity'
 import { client } from '@/sanity/lib/client'
@@ -53,7 +59,7 @@ export default async function CataloguePage() {
 
 
                 <div className='absolute bottom-10 left-20 max-md:left-5 max-md:bottom-7'>
-                    <h2 className='text-6xl max-md:text-3xl font-semibold text-white'>Catalogues</h2>
+                    <h1 className='text-6xl max-md:text-3xl font-semibold text-white'>Catalogues</h1>
                     <Breadcrumb />
 
                 </div>

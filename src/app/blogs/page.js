@@ -1,3 +1,9 @@
+export const metadata = {
+  title: "Blogs",
+  description: "Industry insights, sourcing guides and product news from the Yiwu ZENTREX team.",
+  alternates: { canonical: "/blogs" },
+};
+
 import images from '@/assets'
 import Breadcrumb from '@/components/BreadCrumb/BreadCrumb'
 import Image from 'next/image'
@@ -19,7 +25,7 @@ async function BlogPage() {
 
 
                 <div className='absolute bottom-10 left-20 max-md:left-5 max-md:bottom-7'>
-                    <h2 className='text-6xl max-md:text-3xl font-semibold text-white'>Blogs</h2>
+                    <h1 className='text-6xl max-md:text-3xl font-semibold text-white'>Blogs</h1>
                     <Breadcrumb />
 
                 </div>

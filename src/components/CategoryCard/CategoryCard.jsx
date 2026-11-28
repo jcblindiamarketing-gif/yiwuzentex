@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { sanityImg } from "@/utils/sanityImage";
 
 export default function CategoryCard({ category, mainCategorySlug }) {
   const [hovered, setHovered] = useState(false);
@@ -26,9 +27,10 @@ export default function CategoryCard({ category, mainCategorySlug }) {
         <div className="relative w-full h-64">
           {category.imageUrl ? (
             <Image
-              src={category.imageUrl}
+              src={sanityImg(category.imageUrl, { w: 800, h: 512, fit: "crop" })}
               alt={category.title}
               fill
+              sizes="(max-width: 768px) 100vw, 33vw"
               className="object-cover"
             />
           ) : (
@@ -47,9 +49,9 @@ export default function CategoryCard({ category, mainCategorySlug }) {
 
           {/* Title Centered */}
           <div className="absolute inset-0 flex items-center justify-center z-10">
-            <h2 className="text-white text-xl md:text-2xl font-semibold text-center px-4 drop-shadow">
+            <h3 className="text-white text-xl md:text-2xl font-semibold text-center px-4 drop-shadow">
               {category.title}
-            </h2>
+            </h3>
           </div>
         </div>
 

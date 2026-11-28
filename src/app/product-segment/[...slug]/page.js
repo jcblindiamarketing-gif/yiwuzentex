@@ -21,7 +21,7 @@ export async function generateMetadata({ params }) {
 
   if (!slug) {
     return {
-      title: "Product Categories | Zentrex",
+      title: "Product Categories",
       description: "Explore product categories from Zentrex.",
     };
   }
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }) {
 
   if (!category) {
     return {
-      title: "Category Not Found | Zentrex",
+      title: "Category Not Found",
       robots: { index: false, follow: false },
     };
   }
@@ -82,7 +82,7 @@ export async function generateMetadata({ params }) {
   const ogImage = `${SITE_URL}/api/og?${ogParams.toString()}`;
 
   return {
-    title: `${title} | Zentrex`,
+    title,
     description: metaDescription,
     alternates: {
       canonical: pageUrl,
@@ -247,9 +247,9 @@ export default async function ProductSegmentPage({ params }) {
         />
 
         <div className="absolute bottom-10 left-20 max-md:left-5 max-md:bottom-7">
-          <h2 className="text-6xl max-md:text-3xl font-semibold text-white">
+          <h1 className="text-6xl max-md:text-3xl font-semibold text-white">
             {mainCategory.title}
-          </h2>
+          </h1>
           <Breadcrumb />
         </div>
       </header>
@@ -258,10 +258,6 @@ export default async function ProductSegmentPage({ params }) {
         <div className="flex flex-col lg:flex-row gap-10">
           <main className="w-full lg:w-[70%]">
             <div>
-              <h1 className="text-5xl max-md:text-3xl font-semibold text-[#10797C] text-center mb-5">
-                {mainCategory.title}
-              </h1>
-
               {mainCategory.description && (
                 <div className="portable-text mb-5">
                   <PortableText

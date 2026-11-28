@@ -78,4 +78,11 @@ export const ProductsInfo = [
         image: images.Hardware,
         slug: "hardware-tools"
     },
+
+    {
+        id: 5,
+        title: "Kitchen & FoodService",
+        image: images.Hardware,
+        slug: "kitchen-and-foodservice"
+    },
 ]

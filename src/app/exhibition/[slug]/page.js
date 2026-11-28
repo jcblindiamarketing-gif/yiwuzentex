@@ -30,6 +30,19 @@ const getExhibitionDetails = async (slug) => {
 }
 
 
+export async function generateMetadata({ params }) {
+    const { slug } = await params;
+    const exhibition = await getExhibitionDetails(slug);
+    if (!exhibition) {
+        return { title: "Exhibition Not Found", robots: { index: false, follow: false } };
+    }
+    return {
+        title: exhibition.title,
+        description: `${exhibition.title} – Yiwu ZENTREX exhibition highlights, photos and updates.`,
+        alternates: { canonical: `/exhibition/${slug}` },
+    };
+}
+
 async function ExibitionDetalsPage({ params }) {
     const { slug } = await params;
 
@@ -47,7 +60,7 @@ async function ExibitionDetalsPage({ params }) {
 
 
                 {/* <div className='absolute bottom-10 left-20 max-md:left-5 max-md:bottom-7'>
-                    <h2 className='text-6xl max-md:text-3xl font-semibold text-white'>{data.title}</h2>
+                    <h1 className='text-6xl max-md:text-3xl font-semibold text-white'>{data.title}</h1>
                     <Breadcrumb />
 
                 </div> */}

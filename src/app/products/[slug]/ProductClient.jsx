@@ -81,11 +81,11 @@ export default function ProductClient({ product }) {
                 <Link href={`/products/${prod.slug.current}`}>
                   {prod?.image ? (
                     <Image
-                      src={urlFor(prod?.image).url()}
+                      src={urlFor(prod?.image).width(400).height(400).fit("fill").bg("ffffff").auto("format").url()}
                       alt={prod?.name || prod?.title}
                       width={400}
                       height={400}
-                      className="rounded-lg mb-3 object-cover h-[200px] w-full"
+                      className="rounded-lg mb-3 object-contain h-[200px] w-full"
                     />
                   ) : (
                     <div className="w-full h-[80%] bg-gray-100 flex items-center justify-center text-gray-400 text-sm mb-3">

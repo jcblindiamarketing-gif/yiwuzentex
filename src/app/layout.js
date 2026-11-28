@@ -43,6 +43,18 @@ export const metadata = {
 
   description: siteDescription,
 
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -102,6 +114,33 @@ export const metadata = {
   },
 };
 
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
+      name: "Yiwu ZENTREX",
+      url: siteUrl,
+      logo: `${siteUrl}/web-app-manifest-512x512.png`,
+      email: "info@yiwuzentrex.com",
+      contactPoint: {
+        "@type": "ContactPoint",
+        telephone: "+86-19557958903",
+        email: "info@yiwuzentrex.com",
+        contactType: "sales",
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: "Yiwu ZENTREX",
+      publisher: { "@id": `${siteUrl}/#organization` },
+    },
+  ],
+};
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
@@ -117,6 +156,11 @@ export default function RootLayout({ children }) {
             style={{ display: "none", visibility: "hidden" }}
           ></iframe>
         </noscript>
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        />
 
         <NavWrapper />
         {children}

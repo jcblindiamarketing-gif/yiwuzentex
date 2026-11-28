@@ -73,7 +73,7 @@ export default function ContactPage() {
             className="w-full max-md:h-full object-cover"
           />
           <div className="absolute bottom-10 left-20 max-md:left-5 max-md:bottom-7">
-            <h2 className="text-6xl max-md:text-3xl font-semibold text-white">Contact Us</h2>
+            <h1 className="text-6xl max-md:text-3xl font-semibold text-white">Contact Us</h1>
           </div>
         </header>
 

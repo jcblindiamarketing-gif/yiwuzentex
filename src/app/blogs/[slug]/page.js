@@ -20,6 +20,7 @@ export async function generateMetadata({ params }) {
   return {
     title: blog.metaTitle || blog.title,
     description: blog.metaDescription || blog.excerpt || 'Read the full blog post',
+    alternates: { canonical: `/blogs/${slug}` },
   };
 }
 

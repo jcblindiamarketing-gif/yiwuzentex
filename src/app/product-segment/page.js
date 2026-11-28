@@ -1,3 +1,9 @@
+export const metadata = {
+  title: "Products Segment",
+  description: "Explore Yiwu ZENTREX product segments: automobile tyres, batteries, auto parts, hardware & tools and kitchen & foodservice.",
+  alternates: { canonical: "/product-segment" },
+};
+
 import images from '@/assets'
 import Breadcrumb from '@/components/BreadCrumb/BreadCrumb'
 import Products from '@/containers/PS/Products/Products'
@@ -34,7 +40,7 @@ async function ProductSegment() {
 
 
         <div className='absolute bottom-10 left-20 max-md:left-5 max-md:bottom-7'>
-          <h2 className='text-6xl max-md:text-3xl font-semibold text-white'>Products Segment</h2>
+          <h1 className='text-6xl max-md:text-3xl font-semibold text-white'>Products Segment</h1>
           <Breadcrumb />
 
         </div>

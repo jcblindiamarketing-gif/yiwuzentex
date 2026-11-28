@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import React from "react";
 import { motion } from "framer-motion";
+import { sanityImg } from "@/utils/sanityImage";
 
 const ProductsCards = ({ products }) => {
   if (!products?.length)
@@ -33,10 +34,9 @@ const ProductsCard = ({ cat }) => {
         {cat.imageUrl ? (
           <img
             loading="lazy"
-            encoding="webp"
-            src={cat.imageUrl}
+            src={sanityImg(cat.imageUrl, { w: 500, h: 500 })}
             alt={cat.name || cat.title}
-            className="transition-transform duration-300 hover:scale-105 w-[250px] h-[250px] max-md:w-[200px] max-md:h-[200px] mx-auto"
+            className="transition-transform duration-300 hover:scale-105 w-[250px] h-[250px] max-md:w-[200px] max-md:h-[200px] mx-auto object-contain"
           />
         ) : (
           <div className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-400 text-sm">

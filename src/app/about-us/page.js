@@ -1,3 +1,9 @@
+export const metadata = {
+  title: "About Us",
+  description: "Learn about Yiwu ZENTREX, a trusted sourcing and international trade partner helping global buyers with quality products and reliable supply.",
+  alternates: { canonical: "/about-us" },
+};
+
 import images from '@/assets'
 import Breadcrumb from '@/components/BreadCrumb/BreadCrumb'
 import Image from 'next/image'
@@ -12,7 +18,7 @@ function AboutUS() {
 
 
         <div className='absolute bottom-10 left-20 max-md:left-5 max-md:bottom-7'>
-          <h2 className='text-6xl max-md:text-3xl font-semibold text-white'>About US</h2>
+          <h1 className='text-6xl max-md:text-3xl font-semibold text-white'>About US</h1>
           <Breadcrumb />
 
         </div>

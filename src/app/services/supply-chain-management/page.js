@@ -16,9 +16,9 @@ export default function SupplyChainManagementPage() {
                     className="w-full max-md:h-full object-cover"
                 />
                 <div className="absolute bottom-10 left-20 max-md:left-5 max-md:bottom-7">
-                    <h2 className="text-5xl max-md:text-3xl font-semibold text-white">
+                    <h1 className="text-5xl max-md:text-3xl font-semibold text-white">
                         Supply Chain Management
-                    </h2>
+                    </h1>
 
                     {/* Breadcrumb */}
                     <Breadcrumb />

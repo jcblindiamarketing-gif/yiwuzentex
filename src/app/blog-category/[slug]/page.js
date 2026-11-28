@@ -21,6 +21,19 @@ const POSTS_QUERY = `*[
   "image": mainImage.asset->url
 }`;
 
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const category = await client.fetch(CATEGORY_QUERY, { slug });
+  if (!category) {
+    return { title: "Category Not Found", robots: { index: false, follow: false } };
+  }
+  return {
+    title: `${category.title} Articles`,
+    description: `Read Yiwu ZENTREX articles about ${category.title}.`,
+    alternates: { canonical: `/blog-category/${slug}` },
+  };
+}
+
 export default async function BlogCategoryPage({ params }) {
   const { slug } = await params;
 

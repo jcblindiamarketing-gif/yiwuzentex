@@ -241,11 +241,17 @@ const ProductCard = ({ product, index }) => {
     >
       <Link href={`/product-segment/${product.slug}`}>
         {/* Product Image */}
-        <Image
-          src={product.image}
-          alt={product.title}
-          className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition duration-500"
-        />
+        {product.imageUrl || product.image ? (
+          <Image
+            src={product.imageUrl || product.image}
+            alt={product.title}
+            fill
+            sizes="300px"
+            className="object-cover grayscale group-hover:grayscale-0 transition duration-500"
+          />
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-[#10797C] to-[#48D1CC]" />
+        )}
 
         {/* Overlay Slide Animation */}
         <motion.div
@@ -265,16 +271,17 @@ const ProductCard = ({ product, index }) => {
           transition={{ duration: 0.4, delay: 0.2 }}
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none"
         >
-          <h2 className="text-3xl font-semibold text-white text-center">
+          <h3 className="text-3xl font-semibold text-white text-center">
             {product.title}
-          </h2>
+          </h3>
         </motion.div>
       </Link>
     </motion.div>
   );
 };
 
-function Services() {
+function Services({ segments }) {
+  const productSegments = segments?.length ? segments : ProductsInfo;
   const [activeIndex, setActiveIndex] = useState(null); // current auto-preview index
   const [stopped, setStopped] = useState(false); // global animation stopped
 
@@ -334,7 +341,7 @@ function Services() {
         </p>
 
         <div className="flex gap-4 mt-10 justify-center flex-wrap pb-24">
-          {ProductsInfo.map((product, index) => (
+          {productSegments.map((product, index) => (
             <ProductCard key={index} product={product} index={index} />
           ))}
         </div>

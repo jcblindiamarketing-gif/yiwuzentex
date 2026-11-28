@@ -1,4 +1,5 @@
 "use client";
+import { sanityImg } from "@/utils/sanityImage";
 import Image from "next/image";
 import React, { useRef, useState } from "react";
 import { motion } from "framer-motion";
@@ -67,8 +68,8 @@ const components = {
               data={images}
               renderSlide={(img, index) => (
                 <img
-                  src={img?.asset?.url}
-                  alt={`Product Image ${index + 1}`}
+                  src={sanityImg(img?.asset?.url, { w: 900, h: 900 })}
+                  alt={`${data?.name || "Product"} image ${index + 1}`}
                   // width={600}
                   // height={600}
                   className="rounded-md  shadow-md"
@@ -102,9 +103,9 @@ const components = {
             <div className="flex gap-2 max-sm:flex-col">
               <div className="w-[100px] h-[100px] bg-gray-100  text-gray-400 text-sm">
                 <img
-                  src={data?.image.asset?.url}
-                  className="w-full h-full rounded-md "
-                  alt="Product Main Image"
+                  src={sanityImg(data?.image?.asset?.url, { w: 200, h: 200 })}
+                  className="w-full h-full rounded-md object-contain"
+                  alt={data?.name || "Product"}
                 />
               </div>
 

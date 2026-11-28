@@ -137,6 +137,15 @@ const Footer = () => {
 
     <li>
       <Link
+        href="/product-segment/kitchen-and-foodservice"
+        className="hover:underline hover:text-[#48D1CC] transition-colors ease-in duration-200"
+      >
+        Kitchen &amp; FoodService
+      </Link>
+    </li>
+
+    <li>
+      <Link
         href="/product-catalogues"
         className="hover:underline hover:text-[#48D1CC] transition-colors ease-in duration-200"
       >
@@ -168,7 +177,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  href="/blog"
+                  href="/blogs"
                   className="hover:underline  hover:text-[#48D1CC] transition-colors ease-in duration-200"
                 >
                   Blogs
@@ -181,7 +190,7 @@ const Footer = () => {
 
       {/* Copyright Footer */}
       <div className="bg-[#48D1CC] text-black pt-4 pb-2 text-center text-[15px]">
-        Copyright © {new Date().getFullYear()} Zentrex. All rights reserved.
+        Copyright © {new Date().getFullYear()} Yiwu ZENTREX. All rights reserved.
       </div>
     </>
   );
