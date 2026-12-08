@@ -177,7 +177,7 @@ export default function ContactPage() {
               <div>
                 <h4 className="text-lg font-semibold">Our Office</h4>
                 <p className="text-gray-600">
-                  Room 3019, 3rd Floor, No.399 Jiangbin North Road, Choucheng Street, Yiwu City, Jinhua City, Zhejiang Province, China
+                  Room 3019, 3rd Floor, No.399 Jiangbin North Road, Choucheng Street, Yiwu City, Jinhua City, Zhejiang Province, 322000, China
                 </p>
               </div>
             </div>
