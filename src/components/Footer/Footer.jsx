@@ -34,6 +34,11 @@ const Footer = () => {
               +86 - 19557958903
             </a>
           </p>
+          <p className="mt-2">
+            Address : Room 3019, 3rd Floor, No.399 Jiangbin North Road,
+            Choucheng Street, Yiwu City, Jinhua City, Zhejiang Province,
+            322000, China
+          </p>
         </div>
 
         <div className="flex flex-col max-md:grid max-md:grid-cols-2 md:flex-row  max-md:justify-start gap-12 md:gap- mb-8 mt-12  mx-auto">
@@ -75,6 +80,11 @@ const Footer = () => {
               <a href="tel:+86-19557958903" className="hover:underline ">
                 +86 - 19557958903
               </a>
+            </p>
+            <p className="mt-2">
+              Address : Room 3019, 3rd Floor, No.399 Jiangbin North Road,
+              Choucheng Street, Yiwu City, Jinhua City, Zhejiang Province,
+              322000, China
             </p>
           </div>
 
