@@ -155,13 +155,18 @@ export default async function BlogDetailPage({ params }) {
             {blog.title}
           </h1>
           <p className="text-sm text-gray-600 my-4">
-            {new Date(blog.createdAt).toLocaleDateString()}
+            {new Date(blog.createdAt).toLocaleDateString('en-GB', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+              timeZone: 'UTC',
+            })}
           </p>
 
           <div className="my-6">
             <img
               src={blog.mainImage.asset.url}
-              loading="lazy"
+              fetchPriority="high"
               alt={blog.mainImage?.alt || blog.title}
               className="rounded-lg shadow-lg"
             />

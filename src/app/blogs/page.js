@@ -1,3 +1,4 @@
+// src/app/blogs/page.js
 export const metadata = {
   title: "Blogs",
   description: "Industry insights, sourcing guides and product news from the Yiwu ZENTREX team.",
@@ -6,16 +7,30 @@ export const metadata = {
 
 import images from '@/assets'
 import Breadcrumb from '@/components/BreadCrumb/BreadCrumb'
+import BlogCategories from '@/components/BlogCategories/BlogCategories'
 import Image from 'next/image'
+import Link from 'next/link'
 import React from 'react'
 import BlogsClient from './BlogsClient'
-import { fetchBlogs, fetchTotalBlogCount } from './query'
+import { fetchBlogs, fetchTotalBlogCount, fetchBlogCategories } from './query'
 
+async function BlogPage({ searchParams }) {
+    const params = await searchParams;
+    const category = typeof params?.category === 'string' ? params.category : '';
 
-async function BlogPage() {
-    const blogs = await fetchBlogs();
-    const totalCount = await fetchTotalBlogCount();
+    const [blogs, totalCount, allCount, categories] = await Promise.all([
+        fetchBlogs(10, category),
+        fetchTotalBlogCount(category),
+        fetchTotalBlogCount(''),
+        fetchBlogCategories(),
+    ]);
 
+    // Name of the selected category (or subcategory), for the "Showing" line
+    const activeCategory = category
+        ? categories
+            .flatMap((cat) => [cat, ...(cat.children || [])])
+            .find((cat) => cat.slug === category)
+        : null;
 
     return (
         <div>
@@ -23,15 +38,48 @@ async function BlogPage() {
             <header className='relative w-full max-md:h-[300px]'>
                 <Image src={images.AboutHeader} alt="About" className="w-full max-md:h-full" />
 
-
                 <div className='absolute bottom-10 left-20 max-md:left-5 max-md:bottom-7'>
                     <h1 className='text-6xl max-md:text-3xl font-semibold text-white'>Blogs</h1>
                     <Breadcrumb />
-
                 </div>
             </header>
 
-            <BlogsClient initialBlogs={blogs} totalCount = {totalCount}/>
+            <section className="pt-16 px-8 md:px-20">
+                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-8">
+
+                    {/* Posts (left) */}
+                    <div className="order-2 lg:order-1 min-w-0">
+                        {activeCategory && (
+                            <div className="mb-6 flex flex-wrap items-center gap-3">
+                                <p className="text-gray-700">
+                                    Showing posts in{' '}
+                                    <span className="font-semibold text-[#10797C]">{activeCategory.title}</span>
+                                </p>
+                                <Link href="/blogs" className="text-sm text-teal-600 hover:underline">
+                                    Clear filter
+                                </Link>
+                            </div>
+                        )}
+
+                        {/* key makes the list reset when the category changes */}
+                        <BlogsClient
+                            key={category || 'all'}
+                            initialBlogs={blogs}
+                            totalCount={totalCount}
+                            category={category}
+                        />
+                    </div>
+
+                    {/* Categories (right on desktop, chips on top on mobile) */}
+                    <div className="order-1 lg:order-2 min-w-0">
+                        <BlogCategories
+                            categories={categories}
+                            activeSlug={category}
+                            totalCount={allCount}
+                        />
+                    </div>
+                </div>
+            </section>
 
         </div>
     )
