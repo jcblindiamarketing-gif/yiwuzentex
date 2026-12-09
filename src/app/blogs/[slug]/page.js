@@ -242,6 +242,83 @@ const portableTextComponents = {
   },
 };
 
+// ---------- Article schema (WebPage + BreadcrumbList + BlogPosting) ----------
+// Built from Sanity data for every blog. Organization and WebSite come from
+// layout.js (src/lib/siteSchema.js) and are only linked here by @id.
+
+const SITE_URL = 'https://www.yiwuzentrex.com';
+
+function buildArticleSchema(blog, slug) {
+  const pageUrl = `${SITE_URL}/blogs/${slug}`;
+  const orgId = `${SITE_URL}/#organization`;
+  const headline = blog.metaTitle || blog.title;
+  const description = blog.metaDescription || blog.excerpt || undefined;
+  const datePublished = blog.createdAt || blog._createdAt;
+  const dateModified = blog._updatedAt || datePublished;
+  const asset = blog.mainImage?.asset;
+
+  const image = asset?.url
+    ? {
+        '@type': 'ImageObject',
+        '@id': `${pageUrl}#primaryimage`,
+        url: asset.url,
+        contentUrl: asset.url,
+        ...(asset.width && { width: asset.width }),
+        ...(asset.height && { height: asset.height }),
+        caption: blog.mainImage?.alt || blog.title,
+      }
+    : undefined;
+
+  const schema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: headline,
+        ...(description && { description }),
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        ...(image && { primaryImageOfPage: { '@id': `${pageUrl}#primaryimage` } }),
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+        ...(datePublished && { datePublished }),
+        ...(dateModified && { dateModified }),
+        inLanguage: 'en',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Blogs', item: `${SITE_URL}/blogs` },
+          { '@type': 'ListItem', position: 3, name: blog.title, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'BlogPosting',
+        '@id': `${pageUrl}#article`,
+        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+        headline,
+        ...(description && { description }),
+        ...(image && { image }),
+        ...(datePublished && { datePublished }),
+        ...(dateModified && { dateModified }),
+                author: {
+          '@type': 'Organization',
+          '@id': orgId,
+          name: 'Yiwu ZENTREX',
+          url: `${SITE_URL}/`,
+        },
+        publisher: { '@id': orgId },
+        isPartOf: { '@id': `${pageUrl}#webpage` },
+        inLanguage: 'en',
+      },
+    ],
+  };
+
+  return JSON.stringify(schema).replace(/</g, '\\u003c');
+}
+
 export default async function BlogDetailPage({ params }) {
   const { slug } = await params;
   const [blog, recentPosts] = await Promise.all([
@@ -254,9 +331,16 @@ export default async function BlogDetailPage({ params }) {
   }
 
   const { content, toc } = buildToc(blog.description);
+  const articleSchemaJson = buildArticleSchema(blog, slug);
 
   return (
     <div className="max-w-7xl mx-auto px-4 pt-12 pb-12">
+      {/* WebPage + BreadcrumbList + BlogPosting schema for this blog */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: articleSchemaJson }}
+      />
+
       <div className="grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)_300px] gap-8">
         {/* Left: table of contents (desktop) */}
         <aside className="hidden lg:block h-full">

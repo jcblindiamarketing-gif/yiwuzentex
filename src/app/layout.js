@@ -5,6 +5,7 @@ import "./globals.css";
 import Footer from "@/components/Footer/Footer";
 import NavWrapper from "./wrapper/NavWrapper";
 import Script from "next/script";
+import { siteSchemaJson } from "@/lib/siteSchema";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -42,7 +43,7 @@ export const metadata = {
 
   description: siteDescription,
 
-  // Site-wide default: <meta name="robots" content="index, follow">
+  // Site-wide default (same as Yoast)
   robots: {
     index: true,
     follow: true,
@@ -110,32 +111,7 @@ export const metadata = {
   },
 };
 
-const organizationSchema = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": `${siteUrl}/#organization`,
-      name: "Yiwu ZENTREX",
-      url: siteUrl,
-      logo: `${siteUrl}/web-app-manifest-512x512.png`,
-      email: "info@yiwuzentrex.com",
-      contactPoint: {
-        "@type": "ContactPoint",
-        telephone: "+86-19557958903",
-        email: "info@yiwuzentrex.com",
-        contactType: "sales",
-      },
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${siteUrl}/#website`,
-      url: siteUrl,
-      name: "Yiwu ZENTREX",
-      publisher: { "@id": `${siteUrl}/#organization` },
-    },
-  ],
-};
+// Organization + LocalBusiness + WebSite schema lives in src/lib/siteSchema.js
 
 export default function RootLayout({ children }) {
   return (
@@ -155,7 +131,7 @@ export default function RootLayout({ children }) {
 
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+          dangerouslySetInnerHTML={{ __html: siteSchemaJson }}
         />
 
         <NavWrapper />
