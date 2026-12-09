@@ -1,8 +1,12 @@
-export const metadata = {
-  title: "Product Catalogues",
-  description: "Request Yiwu ZENTREX product catalogues for tyres, batteries, auto parts, hardware & tools and more.",
-  alternates: { canonical: "/product-catalogues" },
-};
+import { getPageMetadata } from "@/lib/pageSeo";
+export async function generateMetadata() {
+  return getPageMetadata("product-catalogues", {
+    title: "Product Catalogues",
+    description:
+      "Request Yiwu ZENTREX product catalogues for tyres, batteries, auto parts, hardware & tools and more.",
+    path: "/product-catalogues",
+  });
+}
 
 // app/catalogues/page.tsx
 import { groq } from 'next-sanity'

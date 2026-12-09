@@ -1,8 +1,12 @@
-export const metadata = {
-  title: "Products Segment",
-  description: "Explore Yiwu ZENTREX product segments: automobile tyres, batteries, auto parts, hardware & tools and kitchen & foodservice.",
-  alternates: { canonical: "/product-segment" },
-};
+import { getPageMetadata } from "@/lib/pageSeo";
+export async function generateMetadata() {
+  return getPageMetadata("product-segment", {
+    title: "Products Segment",
+    description:
+      "Explore Yiwu ZENTREX product segments: automobile tyres, batteries, auto parts, hardware & tools and kitchen & foodservice.",
+    path: "/product-segment",
+  });
+}
 
 import images from '@/assets'
 import Breadcrumb from '@/components/BreadCrumb/BreadCrumb'

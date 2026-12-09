@@ -1,7 +1,32 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FaHandshake, FaExclamationTriangle, FaShippingFast, FaCogs } from "react-icons/fa";
+import {
+  FaHandshake,
+  FaExclamationTriangle,
+  FaShippingFast,
+  FaCogs,
+  FaCheckCircle,
+  FaGlobe,
+  FaBoxOpen,
+  FaStar,
+} from "react-icons/fa";
+
+const ICONS = {
+  handshake: FaHandshake,
+  warning: FaExclamationTriangle,
+  shipping: FaShippingFast,
+  cogs: FaCogs,
+  check: FaCheckCircle,
+  globe: FaGlobe,
+  box: FaBoxOpen,
+  star: FaStar,
+};
+
+const renderIcon = (name) => {
+  const Icon = ICONS[name] || FaCheckCircle;
+  return <Icon className="text-4xl text-[#10797C]" />;
+};
 
 const problems = [
   {
@@ -31,7 +56,11 @@ const problems = [
   
 ];
 
-export default function ProblemsWeSolve() {
+export default function ProblemsWeSolve({ heading = "The Problem We Solve", items }) {
+  const cards = items?.length
+    ? items.map((item) => ({ ...item, icon: renderIcon(item.icon) }))
+    : problems;
+
   return (
     <section className="mt-24 mb-20 bg-gray-50 py-20 px-6">
       <motion.h2
@@ -41,11 +70,11 @@ export default function ProblemsWeSolve() {
         transition={{ duration: 0.6 }}
         className="text-3xl md:text-5xl font-medium text-center text-[#10797C] mb-12"
       >
-        The Problem We Solve
+        {heading}
       </motion.h2>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
-        {problems.map((problem, idx) => (
+        {cards.map((problem, idx) => (
           <motion.div
             key={idx}
             initial={{ opacity: 0, y: 30 }}

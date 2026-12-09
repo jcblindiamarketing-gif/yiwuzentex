@@ -6,6 +6,21 @@ export const productCategory = defineType({
     type: 'document',
     fields: [
         defineField({
+            name: 'metaTitle',
+            title: 'SEO Meta Title',
+            type: 'string',
+            description: 'Optional. Leave blank to use the name automatically.',
+            validation: (Rule) => Rule.max(60).warning('Aim for 50-60 characters.'),
+        }),
+        defineField({
+            name: 'metaDescription',
+            title: 'SEO Meta Description',
+            type: 'text',
+            rows: 3,
+            description: 'Optional. Leave blank to generate it from the description automatically.',
+            validation: (Rule) => Rule.max(160).warning('Aim for 150-160 characters.'),
+        }),
+        defineField({
             name: 'title',
             title: 'Title',
             type: 'string',

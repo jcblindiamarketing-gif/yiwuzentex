@@ -18,8 +18,19 @@ export const siteSeoType = defineType({
       name: 'pageKey',
       title: 'Page Key',
       type: 'string',
-      description:
-        'Unique key such as home, about-us, or contact-us.',
+      description: 'Choose the website page this SEO entry controls.',
+      options: {
+        list: [
+          { title: 'Home (/)', value: 'home' },
+          { title: 'About Us (/about-us)', value: 'about-us' },
+          { title: 'Contact Us (/contact-us)', value: 'contact-us' },
+          { title: 'Supply Chain Management (/services/supply-chain-management)', value: 'supply-chain-management' },
+          { title: 'Products Segment (/product-segment)', value: 'product-segment' },
+          { title: 'Product Catalogues (/product-catalogues)', value: 'product-catalogues' },
+          { title: 'Exhibition (/exhibition)', value: 'exhibition' },
+          { title: 'Blogs (/blogs)', value: 'blogs' },
+        ],
+      },
       validation: (Rule) =>
         Rule.required().regex(/^[a-z0-9-]+$/).error(
           'Use lowercase letters, numbers, and hyphens only.'

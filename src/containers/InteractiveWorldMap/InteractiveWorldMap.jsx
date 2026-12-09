@@ -88,7 +88,7 @@ const countriesWithPresence = [
   "AU",
 ];
 
-export default function InteractiveWorldMap() {
+export default function InteractiveWorldMap({ heading = "Where we are" }) {
   useLayoutEffect(() => {
     const root = am5.Root.new("chartdiv");
 
@@ -149,7 +149,7 @@ export default function InteractiveWorldMap() {
   return (
     <>
       <h2 className="text-5xl max-md:text-4xl font-medium text-center accent-sec">
-        Where we are
+        {heading}
       </h2>
 
       <div className="app__container flex justify-center mt-16">

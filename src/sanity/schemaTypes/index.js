@@ -7,6 +7,8 @@ import { exhibitionType } from './exhibitionType'
 import { siteBanner } from './assetContentType'
 import { blogCategoryType } from './blogCategoryType'
 import { siteSeoType } from './siteSeoType'
+import { pageType } from './page/pageType'
+import { pageSectionTypes } from './page/pageSections'
 
 export const schema = {
   types: [
@@ -18,5 +20,7 @@ export const schema = {
     siteBanner,
     blogCategoryType,
     siteSeoType,
+    pageType,
+    ...pageSectionTypes,
   ],
 }

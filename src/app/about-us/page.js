@@ -1,15 +1,24 @@
-export const metadata = {
-  title: "About Us",
-  description: "Learn about Yiwu ZENTREX, a trusted sourcing and international trade partner helping global buyers with quality products and reliable supply.",
-  alternates: { canonical: "/about-us" },
-};
+import { getPageMetadata } from "@/lib/pageSeo";
+export async function generateMetadata() {
+  return getPageMetadata("about-us", {
+    title: "About Us",
+    description:
+      "Learn about Yiwu ZENTREX, a trusted sourcing and international trade partner helping global buyers with quality products and reliable supply.",
+    path: "/about-us",
+  });
+}
 
 import images from '@/assets'
 import Breadcrumb from '@/components/BreadCrumb/BreadCrumb'
 import Image from 'next/image'
 import React from 'react'
+import PageSections from '@/components/PageSections/PageSections'
+import { getSystemPage, hasSections } from '@/lib/pages'
 
-function AboutUS() {
+async function AboutUS() {
+  const page = await getSystemPage('about-us')
+  if (hasSections(page)) return <PageSections sections={page.sections} />
+
   return (
     <div >
 
