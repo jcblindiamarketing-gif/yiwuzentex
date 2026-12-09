@@ -1,8 +1,12 @@
-export const metadata = {
-  title: "Exhibition",
-  description: "See the trade shows and exhibitions where Yiwu ZENTREX showcases its products and meets global buyers.",
-  alternates: { canonical: "/exhibition" },
-};
+import { getPageMetadata } from "@/lib/pageSeo";
+export async function generateMetadata() {
+  return getPageMetadata("exhibition", {
+    title: "Exhibition",
+    description:
+      "See the trade shows and exhibitions where Yiwu ZENTREX showcases its products and meets global buyers.",
+    path: "/exhibition",
+  });
+}
 
 import ExhibitionClient from './ExhibitionClient'
 import { groq } from 'next-sanity'

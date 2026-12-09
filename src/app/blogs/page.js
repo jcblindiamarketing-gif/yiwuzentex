@@ -1,9 +1,13 @@
 // src/app/blogs/page.js
-export const metadata = {
-  title: "Blogs",
-  description: "Industry insights, sourcing guides and product news from the Yiwu ZENTREX team.",
-  alternates: { canonical: "/blogs" },
-};
+import { getPageMetadata } from "@/lib/pageSeo";
+export async function generateMetadata() {
+  return getPageMetadata("blogs", {
+    title: "Blogs",
+    description:
+      "Industry insights, sourcing guides and product news from the Yiwu ZENTREX team.",
+    path: "/blogs",
+  });
+}
 
 import images from '@/assets'
 import Breadcrumb from '@/components/BreadCrumb/BreadCrumb'
