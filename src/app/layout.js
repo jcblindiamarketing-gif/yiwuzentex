@@ -1,4 +1,3 @@
-
 import { Geist, Geist_Mono, Urbanist } from "next/font/google";
 import "react-phone-input-2/lib/style.css";
 import "./globals.css";
@@ -43,16 +42,13 @@ export const metadata = {
 
   description: siteDescription,
 
+  // Site-wide default: <meta name="robots" content="index, follow">
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
-    },
+    'max-image-preview': 'large',
+    'max-snippet': -1,
+    'max-video-preview': -1,
   },
 
   openGraph: {

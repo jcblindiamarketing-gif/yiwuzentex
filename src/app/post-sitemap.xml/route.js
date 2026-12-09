@@ -10,8 +10,14 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function GET() {
+  // Only published posts that are not marked Noindex in Sanity
   const posts = await fetchSitemapEntries(`
-    *[_type == "post" && defined(slug.current)] | order(_updatedAt desc) {
+    *[
+      _type == "post"
+      && defined(slug.current)
+      && !(_id in path("drafts.**"))
+      && seoIndex != "noindex"
+    ] | order(_updatedAt desc) {
       "slug": slug.current,
       _updatedAt
     }

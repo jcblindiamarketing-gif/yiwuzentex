@@ -1,5 +1,6 @@
 import { defineType, defineField, defineArrayMember } from 'sanity'
 import { FiFolder } from 'react-icons/fi';
+import { seoIndexField } from './fields/seoIndexField'
 
 
 export const productType = defineType({
@@ -20,6 +21,10 @@ export const productType = defineType({
                 source: 'name',
             },
         }),
+
+        // NEW: Index / Noindex (like Yoast)
+        seoIndexField,
+
         defineField({
             name: 'category',
             title: 'Category',
@@ -36,6 +41,15 @@ export const productType = defineType({
             title: 'Image',
             type: 'image',
             options: { hotspot: true },
+            fields: [
+                // NEW: Alt text for the main product image
+                defineField({
+                    name: 'alt',
+                    title: 'Alt Text',
+                    type: 'string',
+                    description: 'Describe the product image for Google and screen readers.',
+                }),
+            ],
         }),
 
         defineField({
@@ -58,11 +72,11 @@ export const productType = defineType({
         }),
 
 
-       defineField({
-  name: 'specifications',
-  title: 'Specifications',
-  type: 'text',
-}),
+        defineField({
+            name: 'specifications',
+            title: 'Specifications',
+            type: 'text',
+        }),
 
         defineField({
             name: 'mainParent',
@@ -87,4 +101,20 @@ export const productType = defineType({
 
 
     ],
+
+    // Shows "NOINDEX" next to hidden products in the Studio list
+    preview: {
+        select: {
+            title: 'name',
+            media: 'image',
+            seoIndex: 'seoIndex',
+        },
+        prepare({ title, media, seoIndex }) {
+            return {
+                title: title || 'Untitled product',
+                subtitle: seoIndex === 'noindex' ? '🚫 NOINDEX' : '',
+                media,
+            }
+        },
+    },
 })

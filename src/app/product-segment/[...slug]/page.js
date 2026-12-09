@@ -1,4 +1,4 @@
-
+// src/app/product-segment/[...slug]/page.js
 import images from "@/assets";
 import Breadcrumb from "@/components/BreadCrumb/BreadCrumb";
 import CategoryCard from "@/components/CategoryCard/CategoryCard";
@@ -8,6 +8,7 @@ import Image from "next/image";
 import ProductsCards from "@/containers/PS/ProductsCards/ProductsCards";
 import ProductSegmentClient from "./ProductSegmentClient";
 import ContactForm from "@/components/ContactForm/ContactForm";
+import { robotsFor } from "@/lib/robots";
 
 const SITE_URL = "https://www.yiwuzentrex.com";
 
@@ -31,6 +32,7 @@ export async function generateMetadata({ params }) {
       title,
       "slug": slug.current,
       description,
+      seoIndex,
       "imageUrl": image.asset->url
     }`,
     { slug }
@@ -87,6 +89,8 @@ export async function generateMetadata({ params }) {
     alternates: {
       canonical: pageUrl,
     },
+    // Index / Noindex from Sanity ("Search Engine Visibility")
+    robots: robotsFor(category.seoIndex),
     openGraph: {
       title,
       description: metaDescription,

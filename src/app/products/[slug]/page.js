@@ -2,6 +2,7 @@
 import { client } from "@/sanity/lib/client";
 import { notFound } from "next/navigation";
 import ProductInfo from "./ProductInfo";
+import { robotsFor } from "@/lib/robots";
 
 export async function generateMetadata({ params }) {
     const { slug } = await params;
@@ -10,7 +11,9 @@ export async function generateMetadata({ params }) {
         `*[_type == "product" && slug.current == $slug][0] {
             name,
             description,
-            "imageUrl": image.asset->url
+            seoIndex,
+            "imageUrl": image.asset->url,
+            "imageAlt": image.alt
         }`,
         { slug }
     );
@@ -33,6 +36,8 @@ export async function generateMetadata({ params }) {
     const productImage =
         data.imageUrl || "https://www.yiwuzentrex.com/og-image.jpg";
 
+    const imageAlt = data.imageAlt || title;
+
     const pageUrl =
         `https://www.yiwuzentrex.com/products/${slug}`;
 
@@ -44,6 +49,9 @@ export async function generateMetadata({ params }) {
             canonical: pageUrl,
         },
 
+        // Index / Noindex from Sanity ("Search Engine Visibility")
+        robots: robotsFor(data.seoIndex),
+
         openGraph: {
             title,
             description,
@@ -53,7 +61,7 @@ export async function generateMetadata({ params }) {
             images: [
                 {
                     url: productImage,
-                    alt: title,
+                    alt: imageAlt,
                     width: 595,
                     height: 595,
                 },
@@ -67,7 +75,7 @@ export async function generateMetadata({ params }) {
             images: [
                 {
                     url: productImage,
-                    alt: title,
+                    alt: imageAlt,
                 },
             ],
         },

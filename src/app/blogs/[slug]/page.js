@@ -1,10 +1,14 @@
 // src/app/blogs/[slug]/page.js
 import { PortableText } from 'next-sanity';
-import { fetchBlogBySlug } from '../query';
+import { fetchBlogBySlug, fetchRecentBlogs } from '../query';
 import React from 'react';
 import { urlFor } from '@/sanity/lib/image';
 import ShareButton from '@/components/ShareButton/ShareButton';
 import sanitizeHtml from 'sanitize-html';
+import { robotsFor } from '@/lib/robots';
+import BlogToc from '@/components/BlogToc/BlogToc';
+import BlogSearch from '@/components/BlogSearch/BlogSearch';
+import RecentPosts from '@/components/RecentPosts/RecentPosts';
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -19,13 +23,21 @@ export async function generateMetadata({ params }) {
 
   const title = blog.metaTitle || blog.title;
   const description = blog.metaDescription || blog.excerpt || 'Read the full blog post';
-  const image = blog.mainImage?.asset?.url;
+  const imageAsset = blog.mainImage?.asset;
+  const image = imageAsset?.url;
+  const imageAlt = blog.mainImage?.alt || blog.title;
+
+  // Dates for article:published_time / article:modified_time
+  const publishedTime = blog.createdAt || blog._createdAt;
+  const modifiedTime = blog._updatedAt || publishedTime;
 
   return {
     // "absolute" stops the site-wide " | Zentrex" suffix, so the 55-60 character meta title stays as written
     title: { absolute: title },
     description,
     alternates: { canonical: `/blogs/${slug}` },
+    // Index / Noindex from Sanity ("Search Engine Visibility")
+    robots: robotsFor(blog.seoIndex),
     openGraph: {
       title,
       description,
@@ -33,7 +45,19 @@ export async function generateMetadata({ params }) {
       siteName: 'Zentrex',
       locale: 'en_US',
       type: 'article',
-      ...(image && { images: [{ url: image, alt: blog.mainImage?.alt || blog.title }] }),
+      ...(publishedTime && { publishedTime }),
+      ...(modifiedTime && { modifiedTime }),
+      ...(image && {
+        images: [
+          {
+            url: image,
+            alt: imageAlt,
+            ...(imageAsset?.width && { width: imageAsset.width }),
+            ...(imageAsset?.height && { height: imageAsset.height }),
+            ...(imageAsset?.mimeType && { type: imageAsset.mimeType }),
+          },
+        ],
+      }),
     },
     twitter: {
       card: 'summary_large_image',
@@ -104,6 +128,83 @@ const HtmlContent = ({ html }) => {
   );
 };
 
+// ---------- Table of contents (built from the H2 headings) ----------
+
+const decodeEntities = (s = '') =>
+  s
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>');
+
+const slugify = (text = '') =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+// Gives every H2 an id (so the TOC can link to it) and returns the TOC list.
+function buildToc(description = []) {
+  const toc = [];
+  const used = new Set();
+
+  const makeId = (text) => {
+    const base = slugify(text) || 'section';
+    let id = base;
+    let n = 2;
+    while (used.has(id)) id = `${base}-${n++}`;
+    used.add(id);
+    return id;
+  };
+
+  const addIdsToHtml = (html = '') =>
+    html.replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/gi, (match, attrs = '', inner) => {
+      const text = decodeEntities(inner.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+      if (!text) return match;
+
+      const existing = attrs.match(/\sid=["']([^"']+)["']/i);
+      let id;
+      if (existing) {
+        id = existing[1];
+        used.add(id);
+      } else {
+        id = makeId(text);
+        attrs = `${attrs} id="${id}"`;
+      }
+
+      toc.push({ id, text });
+      return `<h2${attrs}>${inner}</h2>`;
+    });
+
+  const content = (description || []).map((block) => {
+    // "HTML Block" from Sanity
+    if (block?._type === 'htmlBlock' && block.html) {
+      return { ...block, html: addIdsToHtml(block.html) };
+    }
+
+    if (block?._type === 'block') {
+      // Old posts where HTML was typed as normal text
+      const text = (block.children || []).map((c) => c.text || '').join('').trim();
+      if (block.style === 'normal' && text.startsWith('<') && text.endsWith('>')) {
+        return { _type: 'htmlBlock', _key: block._key, html: addIdsToHtml(text) };
+      }
+
+      // Normal Sanity H2 heading
+      if (block.style === 'h2' && text) {
+        const id = makeId(text);
+        toc.push({ id, text });
+        return { ...block, _tocId: id };
+      }
+    }
+
+    return block;
+  });
+
+  return { content, toc };
+}
+
 const portableTextComponents = {
   types: {
     image: ({ value }) => (
@@ -122,6 +223,9 @@ const portableTextComponents = {
   },
 
   block: {
+    // Sanity H2 headings get an id so the table of contents can link to them
+    h2: ({ value, children }) => <h2 id={value?._tocId}>{children}</h2>,
+
     // Old posts where HTML was typed as normal text
     normal: ({ value, children }) => {
       const text = (value?.children || [])
@@ -140,47 +244,84 @@ const portableTextComponents = {
 
 export default async function BlogDetailPage({ params }) {
   const { slug } = await params;
-  const blog = await fetchBlogBySlug(slug);
+  const [blog, recentPosts] = await Promise.all([
+    fetchBlogBySlug(slug),
+    fetchRecentBlogs(slug, 5),
+  ]);
 
   if (!blog) {
     return <div className="p-10 text-lg">Blog not found</div>;
   }
 
+  const { content, toc } = buildToc(blog.description);
+
   return (
-    <div>
-      {/* Blog Content */}
-      <section className="max-w-6xl mx-auto px-4 pt-16 pb-12">
-        <div className="prose max-w-none">
-          <h1 className="text-4xl font-semibold text-center text-[#10797C]">
-            {blog.title}
-          </h1>
-          <p className="text-sm text-gray-600 my-4">
-            {new Date(blog.createdAt).toLocaleDateString('en-GB', {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-              timeZone: 'UTC',
-            })}
-          </p>
+    <div className="max-w-7xl mx-auto px-4 pt-12 pb-12">
+      <div className="grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)_300px] gap-8">
+        {/* Left: table of contents (desktop) */}
+        <aside className="hidden lg:block h-full">
+          <div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto">
+            <BlogToc items={toc} />
+          </div>
+        </aside>
 
-          <div className="my-6">
-            <img
-              src={blog.mainImage.asset.url}
-              fetchPriority="high"
-              alt={blog.mainImage?.alt || blog.title}
-              className="rounded-lg shadow-lg"
-            />
+        {/* Middle: blog content */}
+        <article className="min-w-0">
+          <div className="prose max-w-none">
+            <h1 className="text-3xl md:text-4xl font-semibold text-[#10797C]">
+              {blog.title}
+            </h1>
+            <p className="text-sm text-gray-600 my-4">
+              {new Date(blog.createdAt || blog._createdAt).toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                timeZone: 'UTC',
+              })}
+            </p>
+
+            {/* Featured image: lower height, served as a lighter file */}
+            {blog.mainImage?.asset?.url && (
+              <div className="my-6">
+                <img
+                  src={`${blog.mainImage.asset.url}?w=1200&fit=max&auto=format`}
+                  width={blog.mainImage.asset.width}
+                  height={blog.mainImage.asset.height}
+                  fetchPriority="high"
+                  alt={blog.mainImage?.alt || blog.title}
+                  className="mx-auto w-auto max-w-full h-auto max-h-[360px] rounded-lg shadow-lg"
+                />
+              </div>
+            )}
           </div>
 
-          <div className="portable-text">
-            <PortableText value={blog.description} components={portableTextComponents} />
-          </div>
-        </div>
+          {/* Table of contents (mobile and tablet) */}
+          {toc.length > 0 && (
+            <div className="lg:hidden mb-6">
+              <BlogToc items={toc} collapsible />
+            </div>
+          )}
 
-        <div className="flex justify-center">
-          <ShareButton title={blog.title} />
-        </div>
-      </section>
+          <div className="prose max-w-none">
+            {/* scroll-mt keeps headings clear of the sticky navbar when jumping from the TOC */}
+            <div className="portable-text [&_h2]:scroll-mt-28">
+              <PortableText value={content} components={portableTextComponents} />
+            </div>
+          </div>
+
+          <div className="flex justify-center">
+            <ShareButton title={blog.title} />
+          </div>
+        </article>
+
+        {/* Right: search + recent posts */}
+        <aside className="h-full lg:col-span-2 xl:col-span-1">
+          <div className="xl:sticky xl:top-28 space-y-6">
+            <BlogSearch />
+            <RecentPosts posts={recentPosts} />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

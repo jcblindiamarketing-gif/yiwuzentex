@@ -1,4 +1,5 @@
 import { defineType, defineField } from 'sanity'
+import { seoIndexField } from './fields/seoIndexField'
 
 export const postType = defineType({
   name: 'post',
@@ -38,6 +39,9 @@ export const postType = defineType({
           'Consider keeping the SEO description within 160 characters.'
         ),
     }),
+
+    // NEW: Index / Noindex (like Yoast)
+    seoIndexField,
 
     // Blog category
     defineField({
@@ -107,6 +111,18 @@ export const postType = defineType({
       options: {
         hotspot: true,
       },
+      fields: [
+        // NEW: Alt text for the image
+        defineField({
+          name: 'alt',
+          title: 'Alt Text',
+          type: 'string',
+          description:
+            'Describe the image for Google and screen readers (e.g. "Set of essential hand tools on a workbench").',
+          validation: (Rule) =>
+            Rule.max(125).warning('Keep alt text under 125 characters.'),
+        }),
+      ],
       validation: (Rule) => Rule.required(),
     }),
 
@@ -133,15 +149,19 @@ export const postType = defineType({
       title: 'title',
       date: 'createdAt',
       media: 'mainImage',
+      seoIndex: 'seoIndex',
     },
-    prepare({ title, date, media }) {
+    prepare({ title, date, media, seoIndex }) {
       const formattedDate = date
-        ? new Date(date).toLocaleDateString()
+        ? new Date(date).toLocaleDateString('en-GB')
         : 'No date'
 
       return {
         title,
-        subtitle: `Created on ${formattedDate}`,
+        subtitle:
+          seoIndex === 'noindex'
+            ? `🚫 NOINDEX · Created on ${formattedDate}`
+            : `Created on ${formattedDate}`,
         media,
       }
     },

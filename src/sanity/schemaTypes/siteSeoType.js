@@ -1,5 +1,5 @@
-
 import { defineType, defineField } from 'sanity'
+import { seoIndexField } from './fields/seoIndexField'
 
 export const siteSeoType = defineType({
   name: 'siteSeo',
@@ -43,6 +43,9 @@ export const siteSeoType = defineType({
         Rule.max(160).warning('Aim for 150–160 characters.'),
     }),
 
+    // NEW: Index / Noindex (like Yoast)
+    seoIndexField,
+
     defineField({
       name: 'canonicalUrl',
       title: 'Canonical URL',
@@ -62,11 +65,13 @@ export const siteSeoType = defineType({
     select: {
       title: 'pageName',
       subtitle: 'pageKey',
+      seoIndex: 'seoIndex',
     },
-    prepare({ title, subtitle }) {
+    prepare({ title, subtitle, seoIndex }) {
+      const key = subtitle || 'No page key'
       return {
         title: title || 'Untitled page',
-        subtitle: subtitle || 'No page key',
+        subtitle: seoIndex === 'noindex' ? `🚫 NOINDEX · ${key}` : key,
       }
     },
   },

@@ -1,4 +1,5 @@
 import { defineType, defineField, defineArrayMember } from 'sanity'
+import { seoIndexField } from './fields/seoIndexField'
 
 export const productCategory = defineType({
     name: 'productCategory',
@@ -19,6 +20,10 @@ export const productCategory = defineType({
                 maxLength: 96,
             },
         }),
+
+        // NEW: Index / Noindex (like Yoast)
+        seoIndexField,
+
         defineField({
             name: 'image',
             title: 'Category Image',
@@ -62,15 +67,15 @@ export const productCategory = defineType({
             },
         }),
 
-defineField({
-  name: 'categoryVideo',
-  title: 'Upload Category Video',
-  type: 'file',
-  options: {
-    accept: 'video/*',
-  },
-  description: 'Upload a video file from your computer',
-}),
+        defineField({
+            name: 'categoryVideo',
+            title: 'Upload Category Video',
+            type: 'file',
+            options: {
+                accept: 'video/*',
+            },
+            description: 'Upload a video file from your computer',
+        }),
         defineField({
             name: 'isActive',
             title: 'Is Active',
@@ -85,11 +90,13 @@ defineField({
             title: 'title',
             parent: 'parent.title',
             image: 'image',
+            seoIndex: 'seoIndex',
         },
         prepare(selection) {
-            const { title, parent, image } = selection
+            const { title, parent, image, seoIndex } = selection
             return {
                 title: parent ? `${parent} → ${title}` : title,
+                subtitle: seoIndex === 'noindex' ? '🚫 NOINDEX' : '',
                 media: image,
             }
         },
