@@ -33,6 +33,8 @@ export async function generateMetadata({ params }) {
       "slug": slug.current,
       description,
       seoIndex,
+      metaTitle,
+      metaDescription,
       "imageUrl": image.asset->url
     }`,
     { slug }
@@ -45,7 +47,7 @@ export async function generateMetadata({ params }) {
     };
   }
 
-  const title = category.title || "Product Category";
+  const title = category.metaTitle?.trim() || category.title?.trim() || "Product Category";
 
   // Sanity descriptions may be Portable Text, not plain strings.
   const description = Array.isArray(category.description)
@@ -61,8 +63,14 @@ export async function generateMetadata({ params }) {
       ? category.description
       : "";
 
+  const plain = description.replace(/\s+/g, " ").trim();
+  const autoDescription = plain
+    ? plain.length > 160
+      ? `${plain.slice(0, 157).trimEnd()}...`
+      : plain
+    : `Explore ${category.title?.trim()} from Yiwu ZENTREX - quality sourcing and supply for global buyers.`;
   const metaDescription =
-    description || `Explore ${title} products from Zentrex.`;
+    category.metaDescription?.trim() || autoDescription;
 
   // Preserve the full path for nested categories.
   const path = Array.isArray(slugArray)

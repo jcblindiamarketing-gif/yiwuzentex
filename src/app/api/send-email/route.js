@@ -1,13 +1,35 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
+// Run on Node.js (nodemailer needs it) and allow time for the SMTP handshake.
+export const runtime = "nodejs";
+export const maxDuration = 30;
+
+// Escape user input before placing it in email HTML.
+const escapeHtml = (value) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 export async function POST(req) {
   console.log("🔥 SEND EMAIL API HIT");
 
   try {
-    const body = await req.json();
+    const raw = await req.json();
 
-    console.log("📥 REQUEST BODY:", body);
+    // Escape every string field so visitors can't inject HTML into emails.
+    const body = Object.fromEntries(
+      Object.entries(raw || {}).map(([key, value]) => [
+        key,
+        typeof value === "string" && key !== "catalogueLink"
+          ? escapeHtml(value.trim())
+          : value,
+      ])
+    );
+
 
     const {
       name,
@@ -50,11 +72,7 @@ export async function POST(req) {
     const emailUser = process.env.EMAIL_USER;
     const emailPass = process.env.EMAIL_PASS;
 
-    console.log("📧 EMAIL USER:", emailUser);
-    console.log(
-      "🔐 EMAIL PASSWORD:",
-      emailPass ? "EXISTS ✅" : "MISSING ❌"
-    );
+    console.log("EMAIL_USER set:", Boolean(emailUser), "EMAIL_PASS set:", Boolean(emailPass));
 
     if (!emailUser || !emailPass) {
       console.error("❌ EMAIL CONFIGURATION MISSING");
@@ -62,7 +80,8 @@ export async function POST(req) {
       return NextResponse.json(
         {
           success: false,
-          message: "Email configuration is missing.",
+          message:
+            "Email is not configured on the server (EMAIL_USER / EMAIL_PASS missing).",
         },
         { status: 500 }
       );
@@ -82,9 +101,9 @@ export async function POST(req) {
         pass: emailPass,
       },
 
-      tls: {
-        rejectUnauthorized: false,
-      },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
     });
 
     // ==================================================
@@ -97,9 +116,10 @@ export async function POST(req) {
       // Send notification to admin
       const leadEmail = "vinod_kumar@jcblmail.com";
 
-      await transporter.sendMail({
-        from: `"Zentrex Website" <${emailUser}>`,
+      const leadMail = transporter.sendMail({
+        from: `"Yiwu ZENTREX Website" <${emailUser}>`,
         to: leadEmail,
+        replyTo: customerEmail,
 
         subject:
           subject || `New Contact Form Submission - ${name}`,
@@ -151,10 +171,8 @@ export async function POST(req) {
         `,
       });
 
-      console.log("✅ CONTACT LEAD EMAIL SENT");
-
-      // Send confirmation to customer
-      await transporter.sendMail({
+      // Send confirmation to customer (in parallel with the lead email)
+      const confirmationMail = transporter.sendMail({
         from: `"Zentrex" <${emailUser}>`,
         to: customerEmail,
 
@@ -185,7 +203,18 @@ export async function POST(req) {
         `,
       });
 
-      console.log("✅ CUSTOMER CONFIRMATION EMAIL SENT");
+      const [leadResult, confirmationResult] = await Promise.allSettled([
+        leadMail,
+        confirmationMail,
+      ]);
+
+      // The lead email reaching the team is what matters.
+      if (leadResult.status === "rejected") {
+        throw leadResult.reason;
+      }
+      if (confirmationResult.status === "rejected") {
+        console.error("Customer confirmation failed:", confirmationResult.reason?.message);
+      }
 
       return NextResponse.json(
         {
@@ -365,7 +394,7 @@ export async function POST(req) {
       {
         success: false,
         message:
-          error?.message || "Failed to send email.",
+          "Failed to send email: " + (error?.message || "unknown error"),
       },
       { status: 500 }
     );

@@ -280,7 +280,17 @@ const ProductCard = ({ product, index }) => {
   );
 };
 
-function Services({ segments }) {
+const DEFAULT_SEGMENTS_TEXT =
+  "ZENTREX delivers a versatile portfolio of high-quality products ranging from essential industrial solutions like automotive components, agricultural tools, and precision hardware, to globally trusted utility products tailored for modern business needs.";
+
+function Services({
+  segments,
+  heading = "Growing success with all services.",
+  services,
+  segmentsHeading = "Our Product Segment",
+  segmentsText = DEFAULT_SEGMENTS_TEXT,
+}) {
+  const serviceCards = services?.length >= 1 ? services : ServicesInfo;
   const productSegments = segments?.length ? segments : ProductsInfo;
   const [activeIndex, setActiveIndex] = useState(null); // current auto-preview index
   const [stopped, setStopped] = useState(false); // global animation stopped
@@ -309,11 +319,11 @@ function Services({ segments }) {
       <div className="app__container">
 
         <h2 className="accent-sec capitalize text-5xl leading-14 font-medium max-md:hidden text-center mb-5">
-          Growing success with all services.
+          {heading}
         </h2>
 
         <h2 className="accent-sec capitalize text-3xl font-medium text-center md:hidden ">
-          Growing success with all services.
+          {heading}
         </h2>
 
         {/* <div className="mt-10 flex gap-4  flex-wrap pb-24 max-md:justify-center max-md:pb-16">
@@ -326,18 +336,15 @@ function Services({ segments }) {
             />
           ))}
         </div> */}
-        <SupplyChainLayout services={ServicesInfo} />
+        <SupplyChainLayout services={serviceCards} />
       </div>
 
       <div className="mt-8 max-md:mt-5">
         <h2 className="accent-sec text-5xl max-md:text-3xl font-medium text-center">
-          Our Product Segment
+          {segmentsHeading}
         </h2>
         <p className="grey-variant w-2/3 max-md:w-[90%] mx-auto mt-5 text-center">
-          ZENTREX delivers a versatile portfolio of high-quality products
-          ranging from essential industrial solutions like automotive
-          components, agricultural tools, and precision hardware, to globally
-          trusted utility products tailored for modern business needs.
+          {segmentsText}
         </p>
 
         <div className="flex gap-4 mt-10 justify-center flex-wrap pb-24">

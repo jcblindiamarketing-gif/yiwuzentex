@@ -1,5 +1,5 @@
 
-import { BookIcon, TagIcon, UserIcon, PackageIcon, FolderIcon, ImageIcon } from '@sanity/icons' // or any other icon lib
+import { BookIcon, TagIcon, UserIcon, PackageIcon, FolderIcon, ImageIcon, DocumentsIcon } from '@sanity/icons' // or any other icon lib
 
 
 const getSubCategoryList = (parentId, S) =>
@@ -31,6 +31,40 @@ export const structure = (S) =>
   S.list()
     .title('Content')
     .items([
+      S.listItem()
+        .title('Pages')
+        .icon(DocumentsIcon)
+        .child(
+          S.list()
+            .title('Pages')
+            .items([
+              S.listItem()
+                .title('All Pages')
+                .icon(DocumentsIcon)
+                .child(S.documentTypeList('page').title('All Pages')),
+              S.listItem()
+                .title('Website Pages')
+                .icon(DocumentsIcon)
+                .child(
+                  S.documentList()
+                    .title('Website Pages')
+                    .schemaType('page')
+                    .filter('_type == "page" && pageType == "system"')
+                ),
+              S.listItem()
+                .title('Custom Pages')
+                .icon(DocumentsIcon)
+                .child(
+                  S.documentList()
+                    .title('Custom Pages')
+                    .schemaType('page')
+                    .filter('_type == "page" && pageType != "system"')
+                ),
+            ])
+        ),
+
+      S.divider(),
+
       S.listItem()
         .title('Blog')
         .icon(BookIcon)
@@ -84,6 +118,13 @@ export const structure = (S) =>
 
       S.divider(),
 
+      S.listItem()
+        .title('Page SEO (legacy)')
+        .icon(TagIcon)
+        .child(S.documentTypeList('siteSeo').title('Page SEO (legacy)')),
+
+      S.divider(),
+
       // ✅ Site Banners section
       S.listItem()
         .title('Site Banners')
@@ -97,7 +138,7 @@ export const structure = (S) =>
 
       ...S.documentTypeListItems().filter(
         (item) =>
-          !['post', 'product', 'productCategory', 'siteBanner'].includes(item.getId())
+          !['post', 'product', 'productCategory', 'siteBanner', 'siteSeo', 'page'].includes(item.getId())
       ),
     ]);
 

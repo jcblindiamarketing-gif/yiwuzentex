@@ -12,6 +12,8 @@ export async function generateMetadata({ params }) {
             name,
             description,
             seoIndex,
+            metaTitle,
+            metaDescription,
             "imageUrl": image.asset->url,
             "imageAlt": image.alt
         }`,
@@ -29,9 +31,14 @@ export async function generateMetadata({ params }) {
         };
     }
 
-    const title = data.name || "Product | Zentrex";
-    const description =
-        data.description || `Discover ${title} from Zentrex.`;
+    const title = data.metaTitle?.trim() || data.name || "Product";
+    const plainDescription = (data.description || "").replace(/\s+/g, " ").trim();
+    const autoDescription = plainDescription
+        ? plainDescription.length > 160
+            ? `${plainDescription.slice(0, 157).trimEnd()}...`
+            : plainDescription
+        : `Buy ${data.name} from Yiwu ZENTREX - quality products for global buyers. Request a quote today.`;
+    const description = data.metaDescription?.trim() || autoDescription;
 
     const productImage =
         data.imageUrl || "https://www.yiwuzentrex.com/og-image.jpg";
