@@ -1,10 +1,9 @@
 // src/lib/siteSchema.js
-// Site-wide structured data (JSON-LD): Organization + LocalBusiness + WebSite.
+// Site-wide structured data (JSON-LD): one Organization/LocalBusiness + WebSite.
 // Used once in src/app/layout.js, so it appears on every page.
 
 const SITE = "https://www.yiwuzentrex.com";
 const ORG_ID = `${SITE}/#organization`;
-const BUSINESS_ID = `${SITE}/#localbusiness`;
 const WEBSITE_ID = `${SITE}/#website`;
 
 const PHONE = "+86-19557958903";
@@ -89,7 +88,7 @@ export const siteSchema = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
+      "@type": ["Organization", "LocalBusiness"],
       "@id": ORG_ID,
       name: "Yiwu ZENTREX",
       alternateName: "Zentrex",
@@ -99,7 +98,22 @@ export const siteSchema = {
       description: DESCRIPTION,
       email: EMAIL,
       telephone: PHONE,
+      priceRange: "$$",
       address: ADDRESS,
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 29.341496611092712,
+        longitude: 120.10890055952974,
+      },
+      hasMap: "https://maps.app.goo.gl/zLfsBfeBM5bF64LA7",
+      openingHoursSpecification: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+        ],
+        opens: "09:30",
+        closes: "18:00",
+      },
       areaServed: [
         ...COUNTRIES.map((name) => ({ "@type": "Country", name })),
         { "@type": "Place", name: "Worldwide" },
@@ -150,34 +164,6 @@ export const siteSchema = {
         "https://zumvu.com/yiwuzentrex/",
         "https://gravatar.com/yiwuzentrex",
       ],
-    },
-    {
-      "@type": "LocalBusiness",
-      "@id": BUSINESS_ID,
-      name: "Yiwu ZENTREX",
-      url: `${SITE}/`,
-      logo: { "@id": `${SITE}/#logo` },
-      image: `${SITE}/web-app-manifest-512x512.png`,
-      description: DESCRIPTION,
-      telephone: PHONE,
-      email: EMAIL,
-      priceRange: "$$",
-      address: ADDRESS,
-      geo: {
-        "@type": "GeoCoordinates",
-        latitude: 29.341496611092712,
-        longitude: 120.10890055952974,
-      },
-      hasMap: "https://maps.app.goo.gl/zLfsBfeBM5bF64LA7",
-      openingHoursSpecification: {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: [
-          "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
-        ],
-        opens: "09:30",
-        closes: "18:00",
-      },
-      parentOrganization: { "@id": ORG_ID },
     },
     {
       "@type": "WebSite",
