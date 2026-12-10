@@ -1,4 +1,3 @@
-
 export const BASE_URL = "https://www.yiwuzentrex.com";
 
 export function escapeXml(value = "") {
@@ -32,19 +31,21 @@ export function createUrlSet(entries) {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`;
 }
 
+// No caching: sitemaps must reflect Index/Noindex changes right after Publish
 export function xmlResponse(xml) {
   return new Response(xml, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+      "Cache-Control": "no-store, max-age=0",
     },
   });
 }
 
+// Always read fresh data from Sanity (no Next.js data cache)
 export async function fetchSitemapEntries(query, params) {
   const { client } = await import("@/sanity/lib/client");
 
   return client.fetch(query, params || {}, {
-    next: { revalidate: 3600 },
+    cache: "no-store",
   });
 }
