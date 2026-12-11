@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { useState } from "react";
@@ -8,7 +9,9 @@ import { sanityImg } from "@/utils/sanityImage";
 export default function CategoryCard({ category, mainCategorySlug }) {
   const [hovered, setHovered] = useState(false);
 
-  const currentUrlAfterProductSegment = window.location.pathname.split("/").slice(2).join("/");
+  // usePathname works on the server too (window does not), so the page renders fully for Google
+  const pathname = usePathname() || "";
+  const currentUrlAfterProductSegment = pathname.split("/").slice(2).join("/");
 
 
   return (

@@ -7,7 +7,7 @@ function ExhibitionClientPage({ exhibition }) {
     <div className="app__container">
       <div className="flex justify-between gap-4  my-10">
         <div>
-          <h2 className="text-3xl font-semibold text-[#10797C]">{exhibition.title}</h2>
+          <h1 className="text-3xl font-semibold text-[#10797C]">{exhibition.title}</h1>
           <p className="grey-variant mt-4 w-[85%]">{exhibition.description}</p>
         </div>
 
