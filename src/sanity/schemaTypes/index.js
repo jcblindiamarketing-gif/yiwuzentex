@@ -1,4 +1,3 @@
-
 import { blockContentType } from './blockContentType'
 import { postType } from './postType'
 import { productCategory } from './productCategory'
@@ -9,6 +8,7 @@ import { blogCategoryType } from './blogCategoryType'
 import { siteSeoType } from './siteSeoType'
 import { pageType } from './page/pageType'
 import { pageSectionTypes } from './page/pageSections'
+import { redirectType } from './redirectType'
 
 export const schema = {
   types: [
@@ -22,5 +22,6 @@ export const schema = {
     siteSeoType,
     pageType,
     ...pageSectionTypes,
+    redirectType,
   ],
 }

@@ -1,5 +1,4 @@
-
-import { BookIcon, TagIcon, UserIcon, PackageIcon, FolderIcon, ImageIcon, DocumentsIcon } from '@sanity/icons' // or any other icon lib
+import { BookIcon, TagIcon, UserIcon, PackageIcon, FolderIcon, ImageIcon, DocumentsIcon, LinkIcon } from '@sanity/icons' // or any other icon lib
 
 
 const getSubCategoryList = (parentId, S) =>
@@ -136,10 +135,16 @@ export const structure = (S) =>
 
       S.divider(),
 
+      // ✅ Redirects (301 / 308 / 302 / 307 / 410)
+      S.listItem()
+        .title('Redirects')
+        .icon(LinkIcon)
+        .child(S.documentTypeList('redirect').title('Redirects')),
+
+      S.divider(),
+
       ...S.documentTypeListItems().filter(
         (item) =>
-          !['post', 'product', 'productCategory', 'siteBanner', 'siteSeo', 'page'].includes(item.getId())
+          !['post', 'product', 'productCategory', 'siteBanner', 'siteSeo', 'page', 'redirect'].includes(item.getId())
       ),
     ]);
-
-
