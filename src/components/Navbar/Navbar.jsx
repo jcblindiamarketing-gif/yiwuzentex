@@ -11,6 +11,7 @@ import { CiMenuBurger } from "react-icons/ci";
 import Image from "next/image";
 import images from "@/assets";
 import Search from "../Search/Search";
+import LanguageSwitcher from "../LanguageSwitcher/LanguageSwitcher";
 
 /* ✅ reusable link (opens in new tab) */
 const NewTabLink = ({ href, children, className }) => (
@@ -225,11 +226,13 @@ export default function Navbar({ categories }) {
         </ul>
 
         <Search />
+                <LanguageSwitcher />
       </div>
 
       {/* Mobile */}
-      <div className="md:hidden flex gap-3">
+            <div className="md:hidden flex gap-3 items-center">
         <Search />
+        <LanguageSwitcher />
         <button onClick={() => setIsOpen(!isOpen)}>
           {isOpen ? <RxCross1 /> : <CiMenuBurger />}
         </button>
